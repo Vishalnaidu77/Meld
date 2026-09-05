@@ -11,7 +11,7 @@ import path from 'path';
 const execAsync = promisify(exec);
 
 const s3 = new S3Client({
-    region: process.env.AWS_DEFAULT_REGION || 'us-east-1',
+    region: process.env.AWS_DEFAULT_REGION || 'ap-south-1',
 });
 
 const SANDBOX_ID = process.env.SANDBOX_ID;
