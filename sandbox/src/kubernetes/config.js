@@ -1,9 +1,6 @@
-import * as k8s from "@kubernetes/client-node";
+import * as K8sApi from '@kubernetes/client-node';
 
-const kc = new k8s.KubeConfig();
+const ks = new K8sApi.kubeConfig();
 kc.loadFromDefault();
 
-const k8sApi = kc.makeApiClient(k8s.CoreV1Api);
-const k8sNetworkingApi = kc.makeApiClient(k8s.NetworkingV1Api);
-
-export { k8sApi, k8sNetworkingApi };
+export const k8sCoreV1Api = kc.makeApiClient(K8sApi.Corev1Api);

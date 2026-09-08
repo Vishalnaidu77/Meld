@@ -1,4 +1,4 @@
-import { k8sApi } from "./config.js";
+import { k8sCoreV1Api } from "./config.js";
 import { NAMESPACE } from "../utils/constant.js";
 
 export const createPod = async (sandboxId, s3Bucket) => {
@@ -108,7 +108,7 @@ export const createPod = async (sandboxId, s3Bucket) => {
     };
 
     try {
-        const response = await k8sApi.createNamespacedPod({
+        const response = await k8sCoreV1Api.createNamespacedPod({
             namespace: NAMESPACE,
             body: podManifest,
         });

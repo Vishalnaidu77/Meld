@@ -1,4 +1,4 @@
-import { k8sApi, k8sNetworkingApi } from "./config.js";
+import { k8sCoreV1Api, k8sNetworkingApi } from "./config.js";
 import { NAMESPACE } from "../utils/constant.js";
 
 export const createService = async (sandboxId) => {
@@ -30,7 +30,7 @@ export const createService = async (sandboxId) => {
     };
 
     try {
-        const response = await k8sApi.createNamespacedService({
+        const response = await k8sCoreV1Api.createNamespacedService({
             namespace: NAMESPACE,
             body: serviceManifest,
         });

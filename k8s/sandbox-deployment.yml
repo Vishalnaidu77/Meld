@@ -16,6 +16,7 @@ spec:
     spec:
       containers:
       - image:  sandbox:latest
+        imagePullPolicy: IfNotPresent
         name:  sandbox
         resources:
           requests:
@@ -24,7 +25,7 @@ spec:
           limits:
             cpu: "600m"
             memory: "256M"
-        livenessProbe:
+        livenessProbe:    
           httpGet:
             path: /api/sandbox/health
             port: 8000
