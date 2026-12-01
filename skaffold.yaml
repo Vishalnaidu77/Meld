@@ -13,8 +13,14 @@ build:
         infer:
           - "src/**"
 
+    - image: sandbox-template
+      context: sandbox/template
+      docker:
+        dockerfile: Dockerfile
+
 manifests:
   rawYaml:
     - k8s/sandbox-deployment.yml
     - k8s/sandbox-service.yml
     - k8s/ingress.yml
+    - k8s/rbac.yml
