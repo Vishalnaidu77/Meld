@@ -9,32 +9,47 @@ app.get("/_status/healthz", (req, res) => {
     res.json({ status: "ok" });
 });
 
-const proxies = {};
+const proxy = createProxyMiddleware({
+    target: "http://sandbox-service",
+    router: (req) => {
+        const host = req.headers.host;
+        const sandboxId = host.split(".")[0];
 
-function getProxy(sandboxId){
+        if (!sandboxId) {
+            throw new Error("There is no sandboxId in the host header");
+        }
 
-    const target = `http://sandbox-service-${sandboxId}`;
+        return `http://sandbox-service-${sandboxId}`;
+    },
+    changeOrigin: true,
+    ws: true,
+})
 
-    if(!proxies[ sandboxId ]){
-        proxies[ sandboxId ] = createProxyMiddleware({
-            target,
-            changeOrigin: true,
-            ws: true,
-        })
-    }
-    return proxies[ sandboxId ];
-}
+const agentProxy = createProxyMiddleware({
+    target: "http://sandbox-service",
+    router: (req) => {
+        const host = req.headers.host;
+        const sandboxId = host.split(".")[0];
+
+        if (!sandboxId) {
+            throw new Error("There is no sandboxId in the host header");
+        }
+
+        return `http://sandbox-service-${sandboxId}:8000`;
+    },
+    changeOrigin: true,
+    ws: true,
+})
 
 // Proxy requests to the sandbox server
 app.use((req, res, next) => {
     const host = req.headers.host;
-    const sandboxId = host.split(".")[0]; // Extract sandboxId from the subdomain
 
-    if (!sandboxId) {
-        return res.status(400).json({ error: "Invalid host" });
+    if(host.split(".")[1] === 'agent'){
+        return agentProxy(req, res, next);
+    } else {
+        return proxy(req, res, next);
     }
-
-    return getProxy(sandboxId)(req, res, next);
-})
+});
 
 export default app;
