@@ -63,7 +63,7 @@ export async function createPod(sandboxId) {
         },
         {
           name: "sandbox-agent",
-          imagePullPolicy: "IfNotPresent",
+          imagePullPolicy: "Always",
           image: "sandbox-agent:latest",
           ports: [
             {
