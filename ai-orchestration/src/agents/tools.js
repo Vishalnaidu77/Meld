@@ -3,9 +3,9 @@ import { tool } from "langchain"
 import * as z from "zod"
 
 export const listFiles = tool(
-    async ({}) => {
+    async ({ config }) => {
         console.log("listFiles tool invoked")
-        const response = await axios.get(`http://01a23ed1-ce45-7768-b17a-bc0cc6edef52.agent.localhost/list-files`)
+        const response = await axios.get(`http://sandbox-service-${config.context.sandboxId}/list-files`)
         console.log("listFiles tool response:", response.data.files)
         return response.data.files
     },
@@ -17,9 +17,9 @@ export const listFiles = tool(
 )
 
 export const readFiles = tool(
-    async ({ files }) => {
+    async ({ config, files }) => {
         console.log("readFiles tool invoked");
-        const response = await axios.get(`http://01a23ed1-ce45-7768-b17a-bc0cc6edef52.agent.localhost/read-file?files=${files.join(",")}`)
+        const response = await axios.get(`http://sandbox-service-${config.context.sandboxId}/read-file?files=${files.join(",")}`)
         console.log("readFiles tool response:", response.data)
         return JSON.stringify(response.data.files)
     },
@@ -33,9 +33,9 @@ export const readFiles = tool(
 )
 
 export const updateFiles = tool(
-    async({ updates }) => {
+    async({ config, updates }) => {
         console.log("updateFiles tool invoked");
-        const response = await axios.patch(`http://01a23ed1-ce45-7768-b17a-bc0cc6edef52.agent.localhost/update-file`, { updates })
+        const response = await axios.patch(`http://sandbox-service-${config.context.sandboxId}/update-file`, { updates })
         console.log("updateFiles tool response:", response.data.files)
         return JSON.stringify(response.data.files)
     },

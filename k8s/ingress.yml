@@ -4,6 +4,10 @@ metadata:
   name: meld-ingress
   labels:
     app.kubernetes.io/name: meld-ingress
+  annotations:
+        nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+        nginx.ingress.kubernetes.io/proxy-read-timeout: '3600'
+
 spec:
   ingressClassName: nginx
   rules:
@@ -36,5 +40,15 @@ spec:
           backend:
             service:
               name: router-service
+              port: 
+                number: 80
+
+    - http:
+        paths:
+        - pathType: Prefix
+          path: /api/ai
+          backend:
+            service:
+              name: ai-service
               port: 
                 number: 80

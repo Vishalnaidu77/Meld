@@ -31,6 +31,14 @@ build:
         infer:
           - "src/**"
 
+    - image: ai-orchestration
+      context: ai-orchestration
+      docker:
+        dockerfile: Dockerfile
+      sync:
+        infer:
+          - "src/**"
+
 manifests:
   rawYaml:
     - k8s/sandbox-deployment.yml
@@ -39,3 +47,5 @@ manifests:
     - k8s/router-service.yml
     - k8s/ingress.yml
     - k8s/rbac.yml
+    - k8s/ai-deployment.yml
+    - k8s/ai-service.yml
