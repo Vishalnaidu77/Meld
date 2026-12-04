@@ -43,7 +43,7 @@ app.get("/list-files", async (req, res) => {
                 }
             } else {
                 if (!item.name.startsWith('.')) {
-                    results.push(itemPath);
+                    results.push(itemPath.replace(WORKING_DIR, ""));
                 }
             }
         }
@@ -114,7 +114,7 @@ app.patch("/update-file", async (req, res) => {
         try {
             const result = await fs.promises.writeFile(filePath, content, 'utf-8');
             return {
-                [filePath.replace(WORKING_DIR, "")]: "File updated successfully"
+                [filePath.replace(WORKING_DIR, "")]: content
             }
         } catch (err) {
             return {
