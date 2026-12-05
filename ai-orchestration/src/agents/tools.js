@@ -3,10 +3,14 @@ import { tool } from "langchain"
 import * as z from "zod"
 
 export const listFiles = tool(
-    async ({ config }) => {
-        console.log("listFiles tool invoked")
-        const response = await axios.get(`http://sandbox-service-${config.context.sandboxId}/list-files`)
-        console.log("listFiles tool response:", response.data.files)
+    async ({ }, config ) => {
+
+        const writer = config.writer;
+
+        writer("listFiles tool invoked\n");
+        const response = await axios.get(`http://sandbox-service-${config.context.sandboxId}:8000/list-files`)
+
+        writer("listFiles tool response: " + JSON.stringify(response.data.files.join(", ")) + "\n");
         return response.data.files
     },
     {
@@ -17,10 +21,13 @@ export const listFiles = tool(
 )
 
 export const readFiles = tool(
-    async ({ config, files }) => {
-        console.log("readFiles tool invoked");
-        const response = await axios.get(`http://sandbox-service-${config.context.sandboxId}/read-file?files=${files.join(",")}`)
-        console.log("readFiles tool response:", response.data)
+    async ({ files }, config) => {
+        const writer = config.writer;
+
+        writer("readFiles tool invoked\n");
+        const response = await axios.get(`http://sandbox-service-${config.context.sandboxId}:8000/read-file?files=${files.join(",")}`)
+
+        writer("readFiles tool response: " + JSON.stringify(response.data.join(", ")) + "\n");
         return JSON.stringify(response.data.files)
     },
     {
@@ -33,10 +40,13 @@ export const readFiles = tool(
 )
 
 export const updateFiles = tool(
-    async({ config, updates }) => {
-        console.log("updateFiles tool invoked");
-        const response = await axios.patch(`http://sandbox-service-${config.context.sandboxId}/update-file`, { updates })
-        console.log("updateFiles tool response:", response.data.files)
+    async({ updates }, config) => {
+        const writer = config.writer;
+
+        writer("updateFiles tool invoked\n");
+        const response = await axios.patch(`http://sandbox-service-${config.context.sandboxId}:8000/update-file`, { updates })
+
+        writer("updateFiles tool response: " + JSON.stringify(response.data.files.join(", ")) + "\n");
         return JSON.stringify(response.data.files)
     },
     {
