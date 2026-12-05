@@ -1,6 +1,7 @@
 import express from "express";
 import morgan from "morgan";
 import { createProxyMiddleware } from "http-proxy-middleware";
+import { Server } from 'socket.io'
 
 const app = express();
 app.use(morgan("dev"));
@@ -41,15 +42,15 @@ const agentProxy = createProxyMiddleware({
     ws: true,
 })
 
+const server = new Server(app);
+
 // Proxy requests to the sandbox server
-app.use((req, res, next) => {
+server.on("upgrade", (req, socket, head) => {
     const host = req.headers.host;
+    const selectedProxy = 
+        host.split(".")[1] === 'agent' ? agentProxy : proxy;
 
-    if(host.split(".")[1] === 'agent'){
-        return agentProxy(req, res, next);
-    } else {
-        return proxy(req, res, next);
-    }
-});
+    selectedProxy.upgrade(req, socket, head);
+})
 
-export default app;
+export default Server;

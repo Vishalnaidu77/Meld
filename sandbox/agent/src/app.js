@@ -2,12 +2,55 @@ import express from 'express'
 import morgan from 'morgan'
 import fs from 'fs'
 import path from 'path'
+import { createServer } from 'http'
+import { Server } from 'socket.io'
+import * as os from 'node:os'
+import * as pty from 'node-pty'
 
 const app = express()
 
 app.use(express.json())
 app.use(morgan("dev"))
 const WORKING_DIR = '/workspace'
+
+const httpServer = createServer(app);
+
+const io = new Server(httpServer, {
+    cors: {
+        origin: "*",
+        methods: ["GET", "POST", "PATCH"]
+    }
+});
+
+const shell = os.platform() === 'win32' ? 'powershell.exe' : 'bash';
+
+const ptyProcess = pty.spawn(shell, [], {
+  name: 'xterm-color',
+  cols: 80,
+  rows: 30,
+  cwd: "/workspace",
+  env: process.env
+});
+
+ptyProcess.onData((data) => {
+    io.emit("terminal-output", data);
+});
+
+ptyProcess.onExit(({ exitCode, signal}) => {
+    console.log(`pty process exited with code ${exitCode} and signal ${signal}`);
+})
+
+io.on("connection", (socket) => {
+    console.log(`Client connected: ${socket.id}`);
+
+    socket.on("terminal-input", (data) => {
+        ptyProcess.write(data);
+    });
+
+    socket.on("disconnect", () => {
+        console.log(`Client disconnected: ${socket.id}`);
+    })
+})
 
 app.get("/", (req, res) => {
     res.status(200).json({
@@ -168,4 +211,4 @@ app.post("/create-file", async (req, res) => {
     });
 })
 
-export default app;
+export default httpServer;
