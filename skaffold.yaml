@@ -39,6 +39,11 @@ build:
         infer:
           - "src/**"
 
+    - image: sandbox-auth
+      context: auth
+      docker:
+        dockerfile: Dockerfile
+
 manifests:
   rawYaml:
     - k8s/sandbox-deployment.yml
@@ -49,3 +54,5 @@ manifests:
     - k8s/rbac.yml
     - k8s/ai-deployment.yml
     - k8s/ai-service.yml
+    - k8s/auth-deployment.yml
+    - k8s/auth-service.yml
