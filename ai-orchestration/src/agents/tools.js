@@ -27,7 +27,7 @@ export const readFiles = tool(
         writer("readFiles tool invoked\n");
         const response = await axios.get(`http://sandbox-service-${config.context.sandboxId}:8000/read-file?files=${files.join(",")}`)
 
-        writer("readFiles tool response: " + JSON.stringify(response.data.join(", ")) + "\n");
+        writer("readFiles tool response: " + JSON.stringify(response.data.files) + "\n");
         return JSON.stringify(response.data.files)
     },
     {
@@ -46,7 +46,7 @@ export const updateFiles = tool(
         writer("updateFiles tool invoked\n");
         const response = await axios.patch(`http://sandbox-service-${config.context.sandboxId}:8000/update-file`, { updates })
 
-        writer("updateFiles tool response: " + JSON.stringify(response.data.files.join(", ")) + "\n");
+        writer("updateFiles tool response: " + JSON.stringify(response.data.files) + "\n");
         return JSON.stringify(response.data.files)
     },
     {

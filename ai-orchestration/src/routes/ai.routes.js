@@ -3,7 +3,7 @@ import { codeAgent } from '../agents/code.agent.js';
 
 const router = Router()
 
-router.post("/", async (req, res) => {
+router.post("/invoke", async (req, res) => {
     try {
         const { message, sandboxId } = req.body;
 
