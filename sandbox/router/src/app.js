@@ -5,8 +5,7 @@ import { createServer } from "http";
 
 const app = express();
 app.use(morgan("dev"));
-
-// 1. Healthz FIRST
+    
 app.get("/_status/healthz", (req, res) => {
   res.json({ status: "ok" });
 });
@@ -40,7 +39,7 @@ const agentProxy = createProxyMiddleware({
 const pickProxy = (req) =>
   parseHost(req).kind === "agent" ? agentProxy : proxy;
 
-// 2. Validate host, then proxy
+//  Validate host, then proxy
 app.use((req, res, next) => {
   const { sandboxId, kind } = parseHost(req);
   if (!sandboxId || !["preview", "agent"].includes(kind)) {
