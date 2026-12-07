@@ -2,6 +2,7 @@ import express from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware'
 import morgan from 'morgan';
 import http from 'http';
+import { refreshTtl } from './config/redis.js';
 
 const app = express();
 app.use(morgan('combined'))
@@ -58,6 +59,8 @@ app.use(async (req, res, next) => {
     const parts = host.split('.');
     const sandboxId = parts[0];
     const domainType = parts[1];
+
+    await refreshTtl(sandboxId);
 
     if (!sandboxId || !domainType) {
         return next();

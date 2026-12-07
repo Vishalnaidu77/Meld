@@ -8,7 +8,7 @@ const subscriber = new Redis(process.env.REDIS_URI)
 export async function setRedisKey(sandboxId){
     await redis.set(`sandbox:${sandboxId}`, JSON.stringify({
         status: "active"
-    }), "EX", 60);
+    }), "EX", 120);
 };
 
 subscriber.config('SET', 'notify-keyspace-events', 'Ex');
