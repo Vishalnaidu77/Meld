@@ -102,3 +102,19 @@ export async function createPod(sandboxId) {
     throw err;
   }
 }
+
+export async function deletePod(sandboxId){
+  try {
+    const response = await k8sCoreApi.deleteNamespacedPod({
+      namespace: "default",
+      name: `sandbox-pod-${sandboxId}`,
+    }, {
+      gracePeriodSeconds: 0,
+    });
+
+    return response;
+  } catch(err){
+    console.error("Error deleting pod:", err);
+    throw err;
+  }
+}

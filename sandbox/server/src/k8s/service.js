@@ -40,3 +40,19 @@ export async function createService(sandboxId) {
         throw err;
     }
 }
+
+export async function deleteService(sandboxId){
+    try {
+        const response = await k8sCoreApi.deleteNamespacedService({
+            namespace: "default",
+            name: `sandbox-service-${sandboxId}`,
+        }, {
+            gracePeriodSeconds: 0,
+        });
+        
+        return response;
+    } catch(err){
+        console.error("Error deleting service:", err);
+        throw err;
+    }
+}

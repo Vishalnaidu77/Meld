@@ -3,6 +3,7 @@ import morgan from "morgan";
 import { v7 } from "uuid";
 import { createPod } from "./k8s/pod.js";
 import { createService } from "./k8s/service.js";
+import { setRedisKey } from "./config/redis.js";
 
 const app = express();
 
@@ -18,7 +19,8 @@ app.post("/api/sandbox/start", async (req, res) => {
     
     await Promise.all([
         createPod(sandboxId),
-        createService(sandboxId)
+        createService(sandboxId),
+        setRedisKey(sandboxId)
     ]);
 
     res.status(201).json({
