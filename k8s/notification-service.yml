@@ -1,0 +1,14 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name:  notification-service
+  labels:
+    name:  notification-service
+spec:
+  selector:
+    app:  notification
+  type:  ClusterIP 
+  ports:
+  - name:  queue-http
+    port:  80
+    targetPort:  4000

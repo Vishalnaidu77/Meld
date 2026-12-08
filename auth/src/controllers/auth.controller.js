@@ -1,4 +1,5 @@
 import CONFIG from "../config/config.js";
+import { sendAuthNotification } from "../config/mq.js";
 import User from "../models/user.model.js";
 import jwt from "jsonwebtoken";
 
@@ -16,6 +17,13 @@ export async function googleCallback(req, res) {
             });
             await user.save();
         }
+
+        await sendAuthNotification({
+            userId: user._id,
+            action: "google_login",
+            timestamp: new Date(),
+            email: emails[0].value
+        })
         
         const token = jwt.sign({ id: user._id }, CONFIG.JWT_SECRET, { expiresIn: '1h' });
 
