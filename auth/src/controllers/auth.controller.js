@@ -25,7 +25,7 @@ export async function googleCallback(req, res) {
             email: emails[0].value
         })
         
-        const token = jwt.sign({ id: user._id }, CONFIG.JWT_SECRET, { expiresIn: '1h' });
+        const token = jwt.sign({ id: user._id }, CONFIG.JWT_SECRET, { expiresIn: '7d' });
 
         res.cookie('token', token, { httpOnly: true });
         res.redirect("http://localhost:5173")

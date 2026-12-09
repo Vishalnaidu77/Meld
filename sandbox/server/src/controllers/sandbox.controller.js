@@ -7,9 +7,14 @@ import Project from '../models/sandbox.model.js';
 export async function createProject(req, res) {
     try {
         const { title } = req.body;
-        const userId = req.user.id;
-        
-        const newProject = await Project.create({ title, userId });
+        const userId = req.userId;
+
+        const newProject = new Project({
+            user: userId,
+            title
+        })
+
+        await newProject.save();
         
         return res.status(201).json({ 
             message: "Project created successfully", 
@@ -17,7 +22,10 @@ export async function createProject(req, res) {
         });
     } catch (error) {
         console.error("Error creating project:", error);
-        return res.status(500).json({ message: "Error creating project" });
+        return res.status(500).json({
+            message: "Error creating project",
+            error: error.message
+        });
     }
 }
 
@@ -46,8 +54,8 @@ export async function startSandbox(req, res) {
 
 export async function getProjects(req, res){
     try {
-        const userId = req.user.id;
-        const projects = await Project.find({ userId });
+        const userId = req.userId;
+        const projects = await Project.find({ user: userId });
 
         return res.status(200).json({ 
             message: "Projects fetched successfully",
