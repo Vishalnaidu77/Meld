@@ -44,6 +44,16 @@ spec:
               secretKeyRef:
                 name:  database
                 key:  REDIS_URI 
+          - name: SANDBOX
+            valueFrom:
+              secretKeyRef:
+                name:  database
+                key:  SANDBOX
+          - name: JWT_SECRET
+            valueFrom:
+              secretKeyRef:
+                name:  google
+                key:  JWT_SECRET
         ports:
         - containerPort:  8000
           name:  sandbox-port

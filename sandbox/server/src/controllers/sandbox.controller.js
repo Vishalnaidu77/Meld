@@ -1,0 +1,60 @@
+import { createPod } from '../k8s/pod.js';
+import { createService } from '../k8s/service.js';
+import { setRedisKey } from '../config/redis.js';
+import { v7 } from 'uuid';
+import Project from '../models/sandbox.model.js';
+
+export async function createProject(req, res) {
+    try {
+        const { title } = req.body;
+        const userId = req.user.id;
+        
+        const newProject = await Project.create({ title, userId });
+        
+        return res.status(201).json({ 
+            message: "Project created successfully", 
+            project: newProject 
+        });
+    } catch (error) {
+        console.error("Error creating project:", error);
+        return res.status(500).json({ message: "Error creating project" });
+    }
+}
+
+export async function startSandbox(req, res) {
+    try {
+        const sandboxId = v7();
+            
+        await Promise.all([
+            createPod(sandboxId),
+            createService(sandboxId),
+            setRedisKey(sandboxId)
+        ]);
+    
+        res.status(201).json({
+            message: "Sandbox started successfully",
+            sandboxId,
+            previewUrl: `http://${sandboxId}.preview.localhost`,
+        })
+    } catch (err) {
+        return res.status(400).json({
+            message: "Unexpected error",
+            error: err.message
+        })
+    }
+}
+
+export async function getProjects(req, res){
+    try {
+        const userId = req.user.id;
+        const projects = await Project.find({ userId });
+
+        return res.status(200).json({ 
+            message: "Projects fetched successfully",
+            projects 
+        });
+    } catch (error) {
+        console.error("Error fetching projects:", error);
+        return res.status(500).json({ message: "Error fetching projects" });
+    }
+}
