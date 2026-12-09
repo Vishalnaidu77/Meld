@@ -25,7 +25,8 @@ channel.consume(QUEUE, async (msg) => {
                 ? 'Time unavailable'
                 : eventDate.toLocaleString('en-US', {
                     dateStyle: 'long',
-                    timeStyle: 'short'
+                    timeStyle: 'short',
+                    timeZone: 'Asia/Kolkata'
                 });
 
             const actionLabel = action
