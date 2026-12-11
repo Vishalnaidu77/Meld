@@ -1,6 +1,6 @@
 import { k8sCoreApi } from "./config.js";
 
-export async function createPod(sandboxId) {
+export async function createPod(sandboxId, projectId) {
   const podManifest = {
     apiVersion: "v1",
     kind: "Pod",
@@ -16,21 +16,21 @@ export async function createPod(sandboxId) {
         {
           name: "workspace-volume",
           emptyDir: {},
-        }
+        },
       ],
       initContainers: [
         {
-          name: 'init-container',
-          image: 'sandbox-template',
-          imagePullPolicy: 'IfNotPresent',
-          command: ['sh', '-c', 'cp -r /workspace/. /seed/'],
+          name: "init-container",
+          image: "sandbox-template",
+          imagePullPolicy: "IfNotPresent",
+          command: ["sh", "-c", "cp -r /workspace/. /seed/"],
           volumeMounts: [
             {
-              name: 'workspace-volume',
-              mountPath: '/seed',
+              name: "workspace-volume",
+              mountPath: "/seed",
             },
           ],
-        }
+        },
       ],
       containers: [
         {
@@ -68,7 +68,7 @@ export async function createPod(sandboxId) {
             {
               containerPort: 8000,
               name: "agent-http",
-            }
+            },
           ],
           resources: {
             requests: {
@@ -86,7 +86,76 @@ export async function createPod(sandboxId) {
               mountPath: "/workspace",
             },
           ],
-        }
+        },
+        {
+          name: "sync-agent",
+          imagePullPolicy: "Always",
+          image: "sync-agent:latest",
+          ports: [
+            {
+              containerPort: 8000,
+              name: "sync-http",
+            },
+          ],
+          resources: {
+            requests: {
+              cpu: "250m",
+              memory: "500Mi",
+            },
+            limits: {
+              cpu: "500m",
+              memory: "1Gi",
+            },
+          },
+          volumeMounts: [
+            {
+              name: "workspace-volume",
+              mountPath: "/workspace",
+            },
+          ],
+          env: [
+            {
+              name: "PROJECT_ID",
+              value: projectId
+            },
+            {
+              name: "AWS_ACCESS_KEY_ID",
+              valueFrom: {
+                secretKeyRef: {
+                  name: "aws",
+                  key: "AWS_ACCESS_KEY_ID",
+                },
+              },
+            },
+            {
+              name: "AWS_SECRET_ACCESS_KEY",
+              valueFrom: {
+                secretKeyRef: {
+                  name: "aws",
+                  key: "AWS_SECRET_ACCESS_KEY",
+                },
+              },
+            },
+            {
+              name: "AWS_REGION",
+              valueFrom: {
+                secretKeyRef: {
+                  name: "aws",
+                  key: "AWS_REGION",
+                },
+              },
+            },
+            {
+              name: "BUCKET_NAME",
+              valueFrom: {
+                secretKeyRef: {
+                  name: "aws",
+                  key: "BUCKET_NAME",
+                },
+              },
+            }
+          ],
+        },
       ],
     },
   };
@@ -103,17 +172,20 @@ export async function createPod(sandboxId) {
   }
 }
 
-export async function deletePod(sandboxId){
+export async function deletePod(sandboxId) {
   try {
-    const response = await k8sCoreApi.deleteNamespacedPod({
-      namespace: "default",
-      name: `sandbox-pod-${sandboxId}`,
-    }, {
-      gracePeriodSeconds: 0,
-    });
+    const response = await k8sCoreApi.deleteNamespacedPod(
+      {
+        namespace: "default",
+        name: `sandbox-pod-${sandboxId}`,
+      },
+      {
+        gracePeriodSeconds: 0,
+      },
+    );
 
     return response;
-  } catch(err){
+  } catch (err) {
     console.error("Error deleting pod:", err);
     throw err;
   }

@@ -7,5 +7,5 @@ redis.on("connect", () => {
 })
 
 export async function refreshTtl(sandboxId){
-    await redis.expire(`sandbox:${sandboxId}`, 120);
+    await redis.expire(`sandbox:${sandboxId}`, 60 * 20);
 }

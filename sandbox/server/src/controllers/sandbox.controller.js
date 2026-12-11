@@ -31,10 +31,19 @@ export async function createProject(req, res) {
 
 export async function startSandbox(req, res) {
     try {
+        const projectId = req.body.projectId;
+        console.log(projectId);
+        
+        const project = await Project.findOne({ _id: projectId, user: req.userId });
+
+        if (!project) {
+            return res.status(404).json({ message: "Project not found or access denied." });
+        };
+
         const sandboxId = v7();
             
         await Promise.all([
-            createPod(sandboxId),
+            createPod(sandboxId, projectId),
             createService(sandboxId),
             setRedisKey(sandboxId)
         ]);
