@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import "./App.css";
 
@@ -97,13 +97,32 @@ const initialMessages = [
   },
 ];
 
-async function requestSandboxStart() {
+async function parseApiResponse(response, action) {
+  const responseText = await response.text();
+  let data;
+  try {
+    data = responseText ? JSON.parse(responseText) : {};
+  } catch {
+    const error = new Error(`${action} returned an unexpected response (HTTP ${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  if (!response.ok) {
+    const error = new Error(data.message || data.error || `${action} failed (HTTP ${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+async function requestSandboxStart(projectId) {
   const attempts = 2;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
     const response = await fetch("/api/sandbox/start", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: "{}",
+      credentials: "include",
+      body: JSON.stringify({ projectId }),
     });
     const responseText = await response.text();
     let data;
@@ -123,7 +142,9 @@ async function requestSandboxStart() {
     }
 
     if (!response.ok || !data.sandboxId) {
-      throw new Error(data.error || data.message || `Could not start the sandbox (HTTP ${response.status}).`);
+      const error = new Error(data.error || data.message || `Could not start the sandbox (HTTP ${response.status}).`);
+      error.status = response.status;
+      throw error;
     }
     return data;
   }
@@ -134,6 +155,14 @@ function App() {
   const [sandbox, setSandbox] = useState(null);
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState("");
+  const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState("");
+  const [authRequired, setAuthRequired] = useState(false);
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const [showCreateProject, setShowCreateProject] = useState(false);
+  const [newProjectTitle, setNewProjectTitle] = useState("");
+  const [creatingProject, setCreatingProject] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [messages, setMessages] = useState(initialMessages);
   const [streaming, setStreaming] = useState(false);
@@ -157,6 +186,35 @@ function App() {
     () => (sandbox ? `http://${sandbox.sandboxId}.agent.localhost` : ""),
     [sandbox],
   );
+
+  const loadProjects = useCallback(async () => {
+    setProjectsLoading(true);
+    setProjectsError("");
+    try {
+      const response = await fetch("/api/sandbox/projects", {
+        credentials: "include",
+        headers: { Accept: "application/json" },
+      });
+      const data = await parseApiResponse(response, "Loading projects");
+      const nextProjects = Array.isArray(data.projects) ? data.projects : [];
+      setProjects(nextProjects);
+      setAuthRequired(false);
+      setSelectedProjectId((current) =>
+        nextProjects.some((project) => project._id === current)
+          ? current
+          : nextProjects[0]?._id || "",
+      );
+    } catch (error) {
+      if (error.status === 401) setAuthRequired(true);
+      else setProjectsError(error.message || "Could not load your projects.");
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProjects();
+  }, [loadProjects]);
 
   useEffect(() => {
     if (!sandbox) return undefined;
@@ -215,16 +273,52 @@ function App() {
     };
   }, [sandbox, agentOrigin, selectedFile]);
 
+  const selectedProject = projects.find((project) => project._id === selectedProjectId);
+
+  const createProject = async (event) => {
+    event.preventDefault();
+    const title = newProjectTitle.trim();
+    if (!title || creatingProject) return;
+
+    setCreatingProject(true);
+    setProjectsError("");
+    try {
+      const response = await fetch("/api/sandbox/project", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ title }),
+      });
+      const data = await parseApiResponse(response, "Creating project");
+      if (!data.project?._id) throw new Error("The API did not return the new project.");
+      setProjects((current) => [data.project, ...current]);
+      setSelectedProjectId(data.project._id);
+      setNewProjectTitle("");
+      setShowCreateProject(false);
+      setAuthRequired(false);
+    } catch (error) {
+      if (error.status === 401) setAuthRequired(true);
+      else setProjectsError(error.message || "Could not create the project.");
+    } finally {
+      setCreatingProject(false);
+    }
+  };
+
   const startSandbox = async () => {
+    if (!selectedProjectId || starting) return;
     setStarting(true);
     setStartError("");
     try {
-      const data = await requestSandboxStart();
-      setSandbox(data);
+      const data = await requestSandboxStart(selectedProjectId);
+      setSandbox({ ...data, projectTitle: selectedProject?.title || "Project" });
       setMessages(initialMessages);
       setActivity([]);
       setTerminalOutput("");
     } catch (error) {
+      if (error.status === 401) setAuthRequired(true);
       setStartError(
         error.message || "Could not connect to the sandbox service.",
       );
@@ -361,7 +455,7 @@ function App() {
 
   if (!sandbox)
     return (
-      <main className="welcome-screen">
+      <main className="welcome-screen projects-screen">
         <header className="welcome-nav">
           <a className="brand" href="#home">
             <span className="brand-mark">
@@ -369,47 +463,128 @@ function App() {
             </span>
             meld<span className="brand-period">.</span>
           </a>
-          <div className="nav-note">
-            <span className="status-dot" /> Your creative workspace
-          </div>
-        </header>
-        <section className="welcome-content" id="home">
-          <div className="welcome-kicker">
-            <span className="kicker-line" /> YOUR IDEAS, INSTANTLY
-          </div>
-          <h1>
-            A little idea can
-            <br />
-            go <span> a long way.</span>
-          </h1>
-          <p className="welcome-copy">
-            A fresh canvas, a helpful AI, and a live preview. Start a sandbox
-            and make something wonderful.
-          </p>
-          <button
-            className="start-button"
-            onClick={startSandbox}
-            disabled={starting}
-          >
-            <span>{starting ? "Preparing your space…" : "Start building"}</span>
-            <Icon name={starting ? "spark" : "arrow"} size={18} />
-          </button>
-          {startError && (
-            <p className="error-note" role="alert">
-              {startError}
-            </p>
+          {authRequired ? (
+            <button
+              className="sign-in-link"
+              onClick={() => window.location.assign("/api/auth/google")}
+            >
+              Sign in
+              <Icon name="external" size={14} />
+            </button>
+          ) : (
+            <button
+              className="nav-note refresh-projects"
+              onClick={loadProjects}
+              disabled={projectsLoading}
+            >
+              <span className="status-dot" />
+              {projectsLoading ? "Loading projects" : "Refresh projects"}
+              <Icon name="refresh" size={14} />
+            </button>
           )}
-          <div className="welcome-footnote">
-            <Icon name="check" size={14} /> A private workspace, ready in
-            seconds
+        </header>
+        <section className="projects-content" id="home">
+          <div className="welcome-kicker">
+            <span className="kicker-line" /> YOUR CREATIVE WORKSPACE
           </div>
-          <div className="welcome-orbit orbit-one" />
-          <div className="welcome-orbit orbit-two" />
-          <div className="welcome-sparkle">✳</div>
+          <div className="projects-title-row">
+            <div>
+              <h1>Your projects<span>.</span></h1>
+              <p className="welcome-copy">Choose a project to open its sandbox, or create a new place to start building.</p>
+            </div>
+            {!authRequired && (
+              <button
+                className="new-project-button"
+                onClick={() => {
+                  setShowCreateProject((show) => !show);
+                  setProjectsError("");
+                }}
+              >
+                <Icon name="plus" size={16} /> New project
+              </button>
+            )}
+          </div>
+
+          {authRequired ? (
+            <div className="auth-project-card">
+              <div className="auth-project-icon"><Icon name="spark" size={20} /></div>
+              <h2>Sign in to see your projects</h2>
+              <p>Your projects are private. Sign in with Google to open or create one.</p>
+              <button className="start-button" onClick={() => window.location.assign("/api/auth/google")}>
+                <span>Continue with Google</span><Icon name="arrow" size={17} />
+              </button>
+              {projectsError && <p className="error-note" role="alert">{projectsError}</p>}
+            </div>
+          ) : (
+            <>
+              {showCreateProject && (
+                <form className="create-project-form" onSubmit={createProject}>
+                  <label htmlFor="new-project-title">Project name</label>
+                  <div className="create-project-controls">
+                    <input
+                      id="new-project-title"
+                      autoFocus
+                      value={newProjectTitle}
+                      onChange={(event) => setNewProjectTitle(event.target.value)}
+                      placeholder="e.g. Portfolio refresh"
+                      maxLength={80}
+                      required
+                    />
+                    <button type="submit" disabled={!newProjectTitle.trim() || creatingProject}>
+                      {creatingProject ? "Creating…" : "Create project"}
+                    </button>
+                    <button type="button" className="cancel-project" onClick={() => setShowCreateProject(false)}>Cancel</button>
+                  </div>
+                </form>
+              )}
+
+              {projectsError && <p className="error-note project-error" role="alert">{projectsError}</p>}
+              {startError && <p className="error-note project-error" role="alert">{startError}</p>}
+              {projectsLoading ? (
+                <div className="projects-loading"><span className="status-dot" /> Loading your projects…</div>
+              ) : projects.length ? (
+                <div className="project-list" role="radiogroup" aria-label="Choose a project">
+                  {projects.map((project) => (
+                    <button
+                      className={`project-card ${selectedProjectId === project._id ? "selected" : ""}`}
+                      type="button"
+                      role="radio"
+                      aria-checked={selectedProjectId === project._id}
+                      key={project._id}
+                      onClick={() => {
+                        setSelectedProjectId(project._id);
+                        setStartError("");
+                      }}
+                    >
+                      <span className="project-card-icon"><Icon name="file" size={17} /></span>
+                      <span className="project-card-copy"><strong>{project.title}</strong><small>Frontend sandbox</small></span>
+                      <span className="project-radio"><Icon name="check" size={13} /></span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="empty-projects">
+                  <div className="empty-project-icon"><Icon name="file" size={20} /></div>
+                  <strong>No projects yet</strong>
+                  <span>Create a project to get your first sandbox.</span>
+                  <button onClick={() => setShowCreateProject(true)}><Icon name="plus" size={15} /> Create your first project</button>
+                </div>
+              )}
+
+              {projects.length > 0 && !projectsLoading && (
+                <div className="project-launchbar">
+                  <span>{selectedProject ? <>Selected <strong>{selectedProject.title}</strong></> : "Select a project to continue"}</span>
+                  <button className="start-button" onClick={startSandbox} disabled={!selectedProjectId || starting}>
+                    <span>{starting ? "Opening sandbox…" : "Open sandbox"}</span>
+                    <Icon name={starting ? "spark" : "arrow"} size={17} />
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </section>
         <footer className="welcome-footer">
-          <span>Made for the curious.</span>
-          <span className="footer-pip" />{" "}
+          <span>Made for the curious.</span><span className="footer-pip" />
           <span>Built one prompt at a time.</span>
         </footer>
       </main>
@@ -426,8 +601,17 @@ function App() {
             meld<span className="brand-period">.</span>
           </a>
           <span className="topbar-divider" />
-          <span className="project-label">Untitled project</span>
-          <span className="draft-pill">DRAFT</span>
+          <button
+            className="project-label project-return"
+            onClick={() => {
+              setSandbox(null);
+              setStartError("");
+              loadProjects();
+            }}
+            title="Back to projects"
+          >
+            {sandbox.projectTitle || "Project"}
+          </button>
         </div>
         <div className="topbar-right">
           <div className="sandbox-state">
