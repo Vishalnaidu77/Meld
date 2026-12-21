@@ -4,7 +4,7 @@ import { createAgent } from 'langchain'
 import { listFiles, readFiles, updateFiles } from './tools.js'
 
 const model = new ChatOpenRouter({
-    model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+    model: "nvidia/nemotron-3.5-super-vl:free",
     apiKey: CONFIG.OPENROUTER_API_KEY,
 })
 

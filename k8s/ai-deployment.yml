@@ -15,7 +15,7 @@ spec:
         app:  ai-server
     spec:
       containers:
-      - image:  ai-orchestration:latest
+      - image:  651171147743.dkr.ecr.ap-south-1.amazonaws.com/ai-orchestration
         imagePullPolicy:  IfNotPresent
         name:  ai-server
         resources:

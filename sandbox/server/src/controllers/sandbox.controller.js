@@ -51,7 +51,7 @@ export async function startSandbox(req, res) {
         res.status(201).json({
             message: "Sandbox started successfully",
             sandboxId,
-            previewUrl: `http://${sandboxId}.preview.localhost`,
+            previewUrl: `https://${sandboxId}.preview.vishall.dev`,
         })
     } catch (err) {
         return res.status(400).json({

@@ -15,7 +15,7 @@ spec:
         app:  router
     spec:
       containers:
-      - image:  router:latest
+      - image:  651171147743.dkr.ecr.ap-south-1.amazonaws.com/router
         imagePullPolicy: IfNotPresent
         name:  router-container
         resources:

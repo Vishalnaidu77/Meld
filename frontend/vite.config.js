@@ -10,7 +10,7 @@ export default defineConfig({
       origin: /^https?:\/\/(?:[a-z0-9-]+\.)?localhost(?::\d+)?$/
     },
     proxy: {
-      "/api": {
+      "/api": { 
         target: "http://localhost",
         changeOrigin: true,
         secure: false,

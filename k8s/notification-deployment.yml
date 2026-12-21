@@ -15,7 +15,7 @@ spec:
         app:  notification
     spec:
       containers:
-      - image:  sandbox-notification:latest
+      - image:  651171147743.dkr.ecr.ap-south-1.amazonaws.com/sandbox-notification
         name:  notification-container
         resources:
           requests:

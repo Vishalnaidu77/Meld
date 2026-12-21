@@ -16,7 +16,7 @@ spec:
     spec:
       serviceAccountName:  resource-manager
       containers:
-      - image:  sandbox:latest
+      - image:  651171147743.dkr.ecr.ap-south-1.amazonaws.com/sandbox
         imagePullPolicy: IfNotPresent
         name:  sandbox-container
         resources:

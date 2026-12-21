@@ -15,7 +15,7 @@ spec:
         app:  auth
     spec:
       containers:
-      - image:  sandbox-auth:latest
+      - image:  651171147743.dkr.ecr.ap-south-1.amazonaws.com/sandbox-auth
         name:  auth-container
         resources:
           requests:
