@@ -10,14 +10,22 @@ router.post("/invoke", async (req, res) => {
         return res.status(400).json({ error: "Missing required fields: message and sandboxId" });
     }
 
+    let heartbeat;
+
     try {
         let finalResponse = "";
+
         res.writeHead(200, {
             'Content-Type': 'text/event-stream',
             'Cache-Control': 'no-cache',
             'Connection': 'keep-alive'
         })
         res.flushHeaders()
+
+        // Keeps the connection active while the model is silent
+        heartbeat = setInterval(() => {
+            if (!res.writableEnded && !res.destroyed) res.write(": ping\n\n");
+        }, 10000);
 
         const result = await codeAgent.stream(
             {
@@ -76,7 +84,9 @@ router.post("/invoke", async (req, res) => {
                 res.status(500).json({ error: "Error invoking code agent." });
             }
         }
-    }   
-})  
+    } finally {
+        clearInterval(heartbeat);
+    }
+})
 
 export default router;

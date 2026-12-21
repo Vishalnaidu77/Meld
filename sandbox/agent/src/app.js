@@ -9,12 +9,12 @@ import * as pty from 'node-pty'
 
 const app = express()
 
-const allowedLocalOrigin = /^https?:\/\/(?:[a-z0-9-]+\.)?localhost(?::\d+)?$|^https?:\/\/127\.0\.0\.1(?::\d+)?$/i
+const allowedOrigin = /^https?:\/\/(?:www\.vishall\.dev|(?:[a-z0-9-]+\.)?localhost|127\.0\.0\.1)(?::\d+)?$/i
 
 app.use((req, res, next) => {
     const origin = req.get('origin')
 
-    if (origin && allowedLocalOrigin.test(origin)) {
+    if (origin && allowedOrigin.test(origin)) {
         res.setHeader('Access-Control-Allow-Origin', origin)
         res.setHeader('Vary', 'Origin')
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS')

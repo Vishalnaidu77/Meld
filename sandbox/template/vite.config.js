@@ -8,7 +8,7 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     allowedHosts: true,
-    hmr: { clientPort: 80, protocol: 'ws' },
+    hmr: { clientPort: 443, protocol: 'wss' },
     watch: {
       usePolling: true,
       interval: 300,

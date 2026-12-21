@@ -22,7 +22,7 @@ export async function createPod(sandboxId, projectId) {
         {
           name: "init-container",
           image: "651171147743.dkr.ecr.ap-south-1.amazonaws.com/sandbox-template",
-          imagePullPolicy: "IfNotPresent",
+          imagePullPolicy: "Always",
           command: ["sh", "-c", "cp -r /workspace/. /seed/"],
           volumeMounts: [
             {
