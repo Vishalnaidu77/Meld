@@ -3,7 +3,7 @@ import ChatPanel from "../../assistant/components/ChatPanel.jsx";
 import FileSidebar from "../components/FileSidebar.jsx";
 import TerminalPanel from "../components/TerminalPanel.jsx";
 
-export default function StudioPage({ sandboxFeature, assistantFeature, onBackToProjects }) {
+export default function StudioPage({ sandboxFeature, assistantFeature, onBackToProjects, onNavigateHome }) {
   const { state, fileGroups, actions } = sandboxFeature;
   const assistant = assistantFeature;
 
@@ -11,7 +11,15 @@ export default function StudioPage({ sandboxFeature, assistantFeature, onBackToP
     <main className="studio-shell">
       <header className="studio-topbar">
         <div className="topbar-left">
-          <a className="brand studio-brand" href="#home">
+          <a
+            className="brand studio-brand"
+            href="/"
+            onClick={(event) => {
+              if (!onNavigateHome) return;
+              event.preventDefault();
+              onNavigateHome();
+            }}
+          >
             <span className="brand-mark"><Icon name="spark" size={17} /></span>
             meld<span className="brand-period">.</span>
           </a>

@@ -28,7 +28,7 @@ export async function googleCallback(req, res) {
         const token = jwt.sign({ id: user._id }, CONFIG.JWT_SECRET, { expiresIn: '7d' });
 
         res.cookie('token', token, { httpOnly: true });
-        res.redirect("http://www.vishall.dev");
+        res.redirect("http://localhost:5173"); // ChangeFurther
 
     } catch (err) {
         console.error('Error during Google authentication', err);

@@ -7,7 +7,7 @@ export default function useSandbox({ requireAuth }) {
   const { state, dispatch } = useSandboxState();
   const socketRef = useRef(null);
   const agentOrigin = useMemo(
-    () => (state.sandbox ? `https://${state.sandbox.sandboxId}.agent.vishall.dev` : ""),
+    () => (state.sandbox ? `http://${state.sandbox.sandboxId}.agent.localhost` : ""),  // ChangeFurther
     [state.sandbox],
   );
 

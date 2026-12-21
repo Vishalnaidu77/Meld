@@ -5,7 +5,10 @@ import { useProjectsState } from "../projectsState.js";
 export default function useProjects({ requireAuth, clearAuthRequirement }) {
   const { state, dispatch } = useProjectsState();
   const selectedProjectIdRef = useRef(state.selectedProjectId);
-  selectedProjectIdRef.current = state.selectedProjectId;
+
+  useEffect(() => {
+    selectedProjectIdRef.current = state.selectedProjectId;
+  }, [state.selectedProjectId]);
 
   const loadProjects = useCallback(async () => {
     dispatch({ type: "set", key: "projectsLoading", value: true });

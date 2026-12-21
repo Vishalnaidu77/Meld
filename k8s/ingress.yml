@@ -20,7 +20,8 @@ spec:
               port: 
                 number: 80
 
-    - host: "*.preview.vishall.dev"
+    # ChangeFurther
+    - host: "*.preview.localhost" 
       http:
         paths:
         - pathType: Prefix
@@ -31,7 +32,7 @@ spec:
               port: 
                 number: 80
 
-    - host: "*.agent.vishall.dev"
+    - host: "*.agent.localhost"
       http:
         paths:
         - pathType: Prefix
